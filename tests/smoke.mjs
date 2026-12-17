@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {spawnSync} from 'node:child_process';
+const html=fs.readFileSync('index.html','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(ids).size,ids.length,'Duplicate HTML IDs');
+const scripts=[...html.matchAll(/<script([^>]*) src="\.\/([^"]+)"><\/script>/g)];
+assert.equal(scripts.length,12);
+for(const [,attr,path] of scripts){const src=fs.readFileSync(path,'utf8');if(attr.includes('module')){const r=spawnSync(process.execPath,['--input-type=module','--check'],{input:src,encoding:'utf8'});assert.equal(r.status,0,r.stderr)}else new vm.Script(src,{filename:path});}
+const core=fs.readFileSync('app/core.js','utf8');
+assert.ok(core.includes("key='reelvault-v3'"));
+const shelves=core.match(/function shelvesOf\(m\)\{[^]*?\}(?=function showPrices)/)[0];
+const getShelves=vm.runInNewContext(shelves+';shelvesOf');
+assert.equal(getShelves({franchise:'Other films'}).length,0);
+assert.equal(getShelves({franchise:'Star Wars',extraShelves:'Star Wars | Other films'}).join(','),'Star Wars');
+assert.ok(core.includes('showPrices()&&m.paid!=null'));
+const sw=fs.readFileSync('sw.js','utf8');for(const [,attr,path] of scripts)assert.ok(sw.includes('./'+path),'Missing offline asset: '+path);
+assert.ok(fs.existsSync('app/styles.css')&&sw.includes('./app/styles.css'));
+console.log('PASS: syntax, unique IDs, storage compatibility, franchise exclusions, price privacy and offline assets');
