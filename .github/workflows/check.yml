@@ -12,3 +12,8 @@ jobs:
           node-version: '22'
       - run: node tests/smoke.mjs
       - run: node tests/recovery.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 &
+          node tests/browser.mjs
