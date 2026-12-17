@@ -6,7 +6,7 @@ const html=fs.readFileSync('index.html','utf8');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length,'Duplicate HTML IDs');
 const scripts=[...html.matchAll(/<script([^>]*) src="\.\/([^"]+)"><\/script>/g)];
-assert.equal(scripts.length,12);
+assert.equal(scripts.length,14);
 for(const [,attr,path] of scripts){const src=fs.readFileSync(path,'utf8');if(attr.includes('module')){const r=spawnSync(process.execPath,['--input-type=module','--check'],{input:src,encoding:'utf8'});assert.equal(r.status,0,r.stderr)}else new vm.Script(src,{filename:path});}
 const core=fs.readFileSync('app/core.js','utf8');
 assert.ok(core.includes("key='reelvault-v3'"));
