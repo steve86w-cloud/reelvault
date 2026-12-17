@@ -1,0 +1,2 @@
+[functions.recognize-movies]
+verify_jwt = false
